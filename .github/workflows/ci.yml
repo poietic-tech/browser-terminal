@@ -18,6 +18,10 @@ concurrency:
 permissions:
   contents: read
 
+# Jobs run on the organization's self-hosted K3s runners (poietic-dot-tech:
+# deploy/k3s/ci-runner/). This repository is public, so pull requests from
+# forks run on GitHub-hosted runners instead.
+
 jobs:
   # Its own job rather than a step in `typecheck`: the native suite needs
   # nothing but a Rust toolchain, so making it queue behind the wasm target,
@@ -25,7 +29,7 @@ jobs:
   # broadest signal in the repo for no reason. In parallel, a red Rust suite
   # is also distinguishable from a red type-check at a glance.
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -34,7 +38,7 @@ jobs:
       - run: cargo test --all-features
 
   typecheck:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     steps:
       - uses: actions/checkout@v7
 
