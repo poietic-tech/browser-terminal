@@ -12,10 +12,14 @@ permissions:
   contents: read
   security-events: write
 
+# Jobs run on the organization's self-hosted K3s runners (poietic-dot-tech:
+# deploy/k3s/ci-runner/). This repository is public, so pull requests from
+# forks run on GitHub-hosted runners instead.
+
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "k3s", "docker"]') }}
     strategy:
       fail-fast: false
       matrix:
